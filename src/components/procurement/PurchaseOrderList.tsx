@@ -38,7 +38,11 @@ export function PurchaseOrderList() {
             const data = await api<PurchaseOrder[]>(`purchase-orders.php?company_id=${user.company_id}`);
             setOrders(data);
         } catch (e: any) {
-            setError(e.message);
+
+            console.error('PO fetch failed:', e);   // add this
+    setError(e.message);
+
+           
         } finally {
             setIsLoading(false);
         }
@@ -81,6 +85,7 @@ export function PurchaseOrderList() {
                     <div className="flex flex-col items-center justify-center h-60 text-destructive">
                         <AlertCircle className="h-8 w-8 mb-2" />
                         <p>Error loading purchase orders.</p>
+                        <p className="text-sm">{error}</p> 
                         <Button variant="link" onClick={fetchOrders}>Try again</Button>
                     </div>
                 ) : orders.length === 0 ? (
