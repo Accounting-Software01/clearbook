@@ -134,7 +134,7 @@ interface BlowingBatch {
   shrink_wrap_damaged: number;
   shrink_wrap_used_kg: number;
   shrink_wrap_left: number;
-  finished_product: '75cl' | '50cl' | '33cl';
+  finished_product: '75cl' | '50cl' | '50cl-20' | '33cl';
   finished_pallets: number;
   finished_packs: number;
   finished_pieces: number;
@@ -167,13 +167,19 @@ const ProductionModule = () => {
   // Default bag size per preform weight (operator can override with the Bag Size selector)
   const getDefaultBagSize = (weightGrams: number): 25 | 30 => (weightGrams === 18 ? 30 : 25);
 
-  const getPalletPacks = (product: string) => {
-    if (product === '50cl') return 120;
-    if (product === '33cl') return 100; // ← confirm this figure, same as backend
-    return 100; // 75cl
-  };
 
-  const getPacksPerProduct = (product: string) => product === '33cl' ? 20 : 12;
+
+const getPalletPacks = (product: string) => {
+  if (product === '50cl') return 120;
+  if (product === '50cl-20') return 100;
+  if (product === '33cl') return 100; // ← confirm this figure, same as backend
+  return 100; // 75cl
+};
+
+  
+  
+
+  const getPacksPerProduct = (product: string) => product === '33cl' || product === '50cl-20' ? 20 : 12;
 
   const [injectionBatch, setInjectionBatch] = useState<InjectionBatch>({
     batch_number: '',
@@ -525,10 +531,12 @@ const ProductionModule = () => {
   };
 
   const getCapsAvailable = () => rawMaterials.find(r => r.sku === '4')?.quantity_on_hand || 0;
-  const getLabelsAvailable = (product: string) => {
-    const sku = product === '75cl' ? '5' : product === '50cl' ? '6' : '7';
-    return rawMaterials.find(r => r.sku === sku)?.quantity_on_hand || 0;
-  };
+const getLabelsAvailable = (product: string) => {
+  const sku = product === '75cl' ? '5' : product.startsWith('50cl') ? '6' : '7';
+  return rawMaterials.find(r => r.sku === sku)?.quantity_on_hand || 0;
+};
+
+  
   const getGumAvailable = () => rawMaterials.find(r => r.sku === '10')?.quantity_on_hand || 0;
   const getShrinkAvailable = (type: string) => {
     const sku = type === '60' ? '9' : '8';
@@ -1404,6 +1412,7 @@ const ProductionModule = () => {
                         <SelectContent>
                           <SelectItem value="75cl">75cl (12-pack)</SelectItem>
                           <SelectItem value="50cl">50cl (12-pack)</SelectItem>
+                          <SelectItem value="50cl-20">50cl (20-pack)</SelectItem>
                           <SelectItem value="33cl">33cl (20-pack)</SelectItem>
                         </SelectContent>
                       </Select>
